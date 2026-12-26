@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Credits | Peterson Muthomi Softwares</title>
+    <meta
+      name="claude:search"
+      content="A dark credits page for a software studio website. The whole page is an interactive canvas of large uppercase names and typefaces that wobble and brighten like liquid when the pointer moves over them. Similar to a kinetic typography poster."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400..900&family=Roboto+Flex:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #f2f2f2;
+        --paper: #0c0c0c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      body {
+        padding-top: 84px;
+        font-family: "Roboto Flex", sans-serif;
+      }
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 84px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+        background: var(--paper);
+      }
+      .logo {
+        font-family: "Orbitron", sans-serif;
+        font-weight: 900;
+        font-size: 1.5rem;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .sub {
+        font-size: 0.62rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        opacity: 0.75;
+        margin-top: 4px;
+      }
+      .credits {
+        position: relative;
+        height: calc(100vh - 84px);
+        min-height: 460px;
+        overflow: hidden;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="logo">Peterson Muthomi</span
+      ><span class="sub">Softwares</span>
+    </header>
+
+    <main class="credits">
+      <canvas id="c" aria-hidden="true"></canvas>
+      <!-- Real text stays in the page for screen readers and search engines -->
+      <div class="sr">
+        <h1>Credits</h1>
+        <p>
+          Music: Für Elise by Ludwig van Beethoven. Enquiry forms: Web3Forms.
+          Pictures by CLIFFCREATIVES. Typefaces: Orbitron by Matt McInerney,
+          Roboto Flex by Christian Robertson, Michroma by Cyreal, all under the
+          SIL Open Font Licence. Technology: HTML, CSS, JS. Design and build:
+          Peterson Muthomi.
+        </p>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const canvas = document.getElementById("c");
+        const ctx = canvas.getContext("2d");
+        const section = canvas.parentElement;
+        const INK = "rgb(242,242,242)";
+        const ORB = '"Orbitron",sans-serif',
+          MIC = '"Michroma",sans-serif',
+          ROB = '"Roboto Flex",sans-serif';
+        const ROWS = [
+          "LUDWIG VAN BEETHOVEN",
+          "WEB3FORMS",
+          "CLIFFCREATIVES",
+          "MATT MCINERNEY",
+          "CHRISTIAN ROBERTSON",
+          "CYREAL",
+          "HTML, CSS, JS",
+          "PETERSON MUTHOMI",
+        ];
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const clamp = (a, v, b) => Math.max(a, Math.min(b, v));
+        const rnd = (s) => {
+          const v = Math.sin(s * 12.9898 + 78.233) * 43758.5453;
+          return v - Math.floor(v);
+        };
+        const font = (w, s, f) => w + " " + s + "px " + f;
+
+        let glyphs = [],
+          rules = [],
+          W = 0,
+          H = 0,
+          dpr = 1,
+          radius = 160,
+          strength = 20,
+          raf = 0,
+          last = 0;
+        const ptr = {
+          on: false,
+          x: 0,
+          y: 0,
+          lx: 0,
+          ly: 0,
+          lt: 0,
+          vx: 0,
+          vy: 0,
+        };
+
+        const trackW = (t, w, s, f, k) => {
+          ctx.font = font(w, s, f);
+          return ctx.measureText(t).width + k * s * (t.length - 1);
+        };
+        const fit = (t, w, f, k, max, cap) => {
+          ctx.font = font(w, 100, f);
+          const at100 = ctx.measureText(t).width + k * 100 * (t.length - 1);
+          return Math.floor(Math.min((max * 100) / at100, cap) * 4) / 4;
+        };
+
+        function addText(o) {
+          const {
+            text,
+            x,
+            y,
+            size,
+            weight,
+            family,
+            tracking = 0,
+            base,
+            active,
+            resp = 1,
+            align = "left",
+          } = o;
+          ctx.font = font(weight, size, family);
+          const total = trackW(text, weight, size, family, tracking);
+          const sx = align === "right" ? x - total : x;
+          for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (ch === " ") continue;
+            const before =
+              ctx.measureText(text.slice(0, i)).width + tracking * size * i;
+            const m = ctx.measureText(ch);
+            const asc = m.actualBoundingBoxAscent || size * 0.72,
+              desc = m.actualBoundingBoxDescent || 0;
+            const n = glyphs.length;
+            glyphs.push({
+              ch,
+              font: font(weight, size, family),
+              cw: m.width,
+              cx: sx + before + m.width / 2,
+              cy: y - (asc - desc) / 2,
+              bl: (asc - desc) / 2,
+              x: 0,
+              y: 0,
+              vx: 0,
+              vy: 0,
+              rot: 0,
+              scale: 1,
+              alpha: base,
+              base,
+              active,
+              resp,
+              swirl: (rnd(n + 1.3) - 0.5) * 0.52,
+              spin: (rnd(n + 7.1) - 0.5) * 0.24,
+            });
+          }
+        }
+        const rule = (x, y, w, a) => rules.push({ x, y, w, a });
+
+        function build() {
+          glyphs = [];
+          rules = [];
+          const pad = clamp(22, W * 0.045, 40),
+            x0 = pad,
+            iw = W - pad * 2;
+          const ms = clamp(8, W * 0.018, 10.5),
+            my = 30;
+          addText({
+            text: "CREDITS.",
+            x: x0 + ms,
+            y: my,
+            size: ms,
+            weight: 400,
+            family: MIC,
+            tracking: 0.075,
+            base: 0.5,
+            active: 0.85,
+            resp: 0.3,
+          });
+          addText({
+            text: "VOL. 01",
+            x: x0 + iw,
+            y: my,
+            size: ms,
+            weight: 400,
+            family: MIC,
+            tracking: 0.075,
+            base: 0.5,
+            active: 0.85,
+            resp: 0.3,
+            align: "right",
+          });
+          const topY = Math.round(my + ms * 1.25);
+          rule(x0, topY, iw, 0.18);
+
+          const fs = clamp(8, ms * 0.9, 9.5),
+            fy = H - 24;
+          addText({
+            text: "PETERSON MUTHOMI SOFTWARES",
+            x: x0,
+            y: fy,
+            size: fs,
+            weight: 400,
+            family: MIC,
+            tracking: 0.07,
+            base: 0.45,
+            active: 0.8,
+            resp: 0.28,
+          });
+          if (W > 640)
+            addText({
+              text: "CREDITS",
+              x: x0 + iw,
+              y: fy,
+              size: fs,
+              weight: 400,
+              family: MIC,
+              tracking: 0.07,
+              base: 0.45,
+              active: 0.8,
+              resp: 0.28,
+              align: "right",
+            });
+          const fr = Math.round(fy - fs * 1.9);
+          rule(x0, fr, iw, 0.18);
+
+          const top = topY + 14,
+            bottom = fr - 10,
+            rh = (bottom - top) / ROWS.length;
+          const isz = clamp(8, ms * 0.92, 10),
+            iwid = trackW("00", 400, isz, MIC, 0.05),
+            gap = clamp(10, W * 0.027, 20);
+          const px = x0 + iwid + gap,
+            pw = x0 + iw - px,
+            pmax = Math.min(iw * 0.085, rh * 0.62);
+          ROWS.forEach((t, i) => {
+            const rt = top + i * rh;
+            rule(x0, Math.round(rt), iw, i === 0 ? 0.22 : 0.14);
+            const size = fit(t, 800, ORB, -0.014, pw, pmax);
+            ctx.font = font(800, size, ORB);
+            const m = ctx.measureText(t);
+            const y =
+              rt +
+              rh / 2 +
+              (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+            addText({
+              text: t,
+              x: px,
+              y,
+              size,
+              weight: 800,
+              family: ORB,
+              tracking: -0.014,
+              base: 0.42,
+              active: 0.95,
+              resp: 0.92,
+            });
+            addText({
+              text: String(i + 1).padStart(2, "0"),
+              x: x0,
+              y,
+              size: isz,
+              weight: 400,
+              family: MIC,
+              tracking: 0.05,
+              base: 0.5,
+              active: 0.9,
+              resp: 0.42,
+            });
+          });
+          rule(x0, Math.round(bottom), iw, 0.22);
+        }
+
+        function draw() {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = INK;
+          for (const r of rules) {
+            ctx.globalAlpha = r.a;
+            ctx.fillRect(r.x, Math.round(r.y), r.w, 1);
+          }
+          ctx.textBaseline = "alphabetic";
+          for (const g of glyphs) {
+            ctx.globalAlpha = clamp(0, g.alpha, 1);
+            ctx.font = g.font;
+            ctx.save();
+            ctx.translate(g.cx + g.x, g.cy + g.y);
+            ctx.rotate(g.rot);
+            ctx.scale(g.scale, g.scale);
+            ctx.fillText(g.ch, -g.cw / 2, g.bl);
+            ctx.restore();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        function tick(now) {
+          raf = 0;
+          const dt = last ? clamp(0.5, (now - last) / 16.667, 2) : 1;
+          last = now;
+          let px = 0,
+            py = 0;
+          if (ptr.on) {
+            const r = canvas.getBoundingClientRect();
+            px = ptr.x - r.left;
+            py = ptr.y - r.top;
+          }
+          const damp = Math.pow(0.82, dt),
+            follow = 1 - Math.pow(0.8, dt);
+          let moving = false;
+          for (const g of glyphs) {
+            let tx = 0,
+              ty = 0,
+              tr = 0,
+              ts = 1,
+              ta = g.base;
+            if (ptr.on) {
+              const dx = g.cx - px,
+                dy = g.cy - py,
+                d = Math.hypot(dx, dy);
+              if (d < radius) {
+                const q = 1 - d / radius,
+                  f = q * q * (3 - 2 * q);
+                const nx = d > 0.001 ? dx / d : 0,
+                  ny = d > 0.001 ? dy / d : 1;
+                const c = Math.cos(g.swirl * f),
+                  s = Math.sin(g.swirl * f),
+                  amp = strength * g.resp * f;
+                tx = (nx * c - ny * s) * amp + ptr.vx * f * g.resp * 0.25;
+                ty = (nx * s + ny * c) * amp + ptr.vy * f * g.resp * 0.25;
+                tr = f * g.resp * (g.spin + clamp(-0.07, ptr.vx * 0.006, 0.07));
+                ts = 1 + f * g.resp * 0.09;
+                ta = g.base + f * (g.active - g.base);
+              }
+            }
+            g.vx = (g.vx + (tx - g.x) * 0.12 * dt) * damp;
+            g.vy = (g.vy + (ty - g.y) * 0.12 * dt) * damp;
+            g.x += g.vx * dt;
+            g.y += g.vy * dt;
+            g.rot += (tr - g.rot) * follow;
+            g.scale += (ts - g.scale) * follow;
+            g.alpha += (ta - g.alpha) * follow;
+            if (
+              Math.abs(tx - g.x) > 0.04 ||
+              Math.abs(ty - g.y) > 0.04 ||
+              Math.abs(g.vx) > 0.04 ||
+              Math.abs(g.vy) > 0.04 ||
+              Math.abs(tr - g.rot) > 0.002 ||
+              Math.abs(ts - g.scale) > 0.001 ||
+              Math.abs(ta - g.alpha) > 0.002
+            )
+              moving = true;
+          }
+          ptr.vx *= Math.pow(0.84, dt);
+          ptr.vy *= Math.pow(0.84, dt);
+          draw();
+          if (moving) raf = requestAnimationFrame(tick);
+          else last = 0;
+        }
+        const wake = () => {
+          if (!raf && !reduced.matches) raf = requestAnimationFrame(tick);
+        };
+
+        function layout() {
+          W = section.clientWidth;
+          H = section.clientHeight;
+          dpr = Math.min(devicePixelRatio || 1, 2);
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          radius = clamp(120, W * 0.3, 205);
+          strength = clamp(11, W * 0.036, 22);
+          build();
+          draw();
+        }
+
+        section.addEventListener(
+          "pointermove",
+          (e) => {
+            if (e.pointerType === "touch") return;
+            const now = performance.now();
+            if (ptr.on) {
+              const dt = Math.max(1, now - ptr.lt);
+              if (dt < 120) {
+                const b = 1 - Math.exp(-dt / 45);
+                ptr.vx +=
+                  (clamp(-24, ((e.clientX - ptr.lx) / dt) * 16.667, 24) -
+                    ptr.vx) *
+                  b;
+                ptr.vy +=
+                  (clamp(-24, ((e.clientY - ptr.ly) / dt) * 16.667, 24) -
+                    ptr.vy) *
+                  b;
+              }
+            }
+            ptr.on = true;
+            ptr.lx = e.clientX;
+            ptr.ly = e.clientY;
+            ptr.lt = now;
+            ptr.x = e.clientX;
+            ptr.y = e.clientY;
+            wake();
+          },
+          { passive: true },
+        );
+        const release = () => {
+          ptr.on = false;
+          ptr.vx = ptr.vy = 0;
+          wake();
+        };
+        section.addEventListener("pointerleave", release);
+        window.addEventListener("blur", release);
+        addEventListener("resize", layout);
+        layout();
+        if (document.fonts) document.fonts.ready.then(layout);
+      })();
+    </script>
+  </body>
+</html>
