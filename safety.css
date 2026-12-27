@@ -1,9 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500&display=swap");
 
 * {
-   -webkit-tap-highlight-color: transparent !important; 
-  tap-highlight-color: transparent !important;
-
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -460,6 +457,14 @@ header {
   color: #e41a17;
   font-size: 17px;
 }
+.footer-bottom a {
+  color: inherit;
+  font-size: inherit;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.footer-bottom a:hover,
+.footer-bottom a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Social + button icons (inline SVG, no Font Awesome needed) */
 .ico {
@@ -557,6 +562,10 @@ html.fade-arriving::after {
 
 html { -webkit-text-size-adjust: 100%; }
 img { max-width: 100%; }
+
+/* no blue/grey flash when tapping links and buttons on phones */
+* { -webkit-tap-highlight-color: transparent; }
+a, button { touch-action: manipulation; }
 
 /* ---------- Small laptops / tablets landscape ---------- */
 @media (max-width: 1100px) {
