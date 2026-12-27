@@ -1,99 +1,77 @@
-/* Analog TV "channel change" page transition.
-   Add <script src="tv-transition.js"></script> inside <head> on every page. */
+/* Simple page transition: a soft black fade between pages, plus the mobile menu.
+   Add <script src="tv-transition.js"></script> inside <head> on every page.
+   (The file keeps its old name so your HTML links still work.) */
 (function () {
   'use strict';
 
-  var OUT = 450;        // ms of static before navigating
-  var IN = 700;         // ms for static to clear on the new page
-  var KEY = 'tv-arriving';
+  var OUT = 250;   // ms: page fades to black before the next one loads
+  var IN = 350;    // ms: new page fades in from black
+  var KEY = 'page-fade';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
-  var overlay, screen;
-  var timers = [], busy = false;
+  var overlay = null;
+  var busy = false;
 
-  /* Did we just arrive from a TV-transition? Cover the page at once so it never flashes. */
+  /* Arriving from another page of the site? Keep it black until we fade in, so nothing flashes. */
   var arriving = null;
   try {
     arriving = sessionStorage.getItem(KEY);
     if (arriving !== null) sessionStorage.removeItem(KEY);
   } catch (e) {}
-  if (arriving !== null && !reduce) root.classList.add('tv-arriving');
+  if (arriving !== null && !reduce) root.classList.add('fade-arriving');
 
-  function build() {
-    if (overlay) return;
+  function makeOverlay(startOpacity) {
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     overlay = document.createElement('div');
-    overlay.id = 'tv-overlay';
+    overlay.id = 'fade-overlay';
     overlay.setAttribute('aria-hidden', 'true');
-
-    screen = document.createElement('div');
-    screen.className = 'tv-screen';
-    var grain = document.createElement('div');
-    grain.className = 'tv-grain';
-    var crt = document.createElement('div');
-    crt.className = 'tv-crt';
-    var bar = document.createElement('div');
-    bar.className = 'tv-bar';
-    screen.appendChild(grain);
-    screen.appendChild(crt);
-    screen.appendChild(bar);
-
-
-    overlay.appendChild(screen);
+    overlay.style.transition = 'none';
+    overlay.style.opacity = String(startOpacity);
     document.body.appendChild(overlay);
+    void overlay.offsetWidth; // apply the starting opacity before animating
+    return overlay;
   }
 
-  function clearTimers() {
-    while (timers.length) clearTimeout(timers.pop());
-  }
-
-  function show(mode) {
-    build();
-    clearTimers();
-    overlay.className = '';
-    document.body.classList.remove('tv-out', 'tv-in');
-    void overlay.offsetWidth; // restart CSS animations
-    overlay.className = 'tv-on tv-' + mode;
-    document.body.classList.add('tv-' + mode);
-  }
-
-  function hide() {
-    clearTimers();
-    if (overlay) overlay.className = '';
-    document.body.classList.remove('tv-out', 'tv-in');
-    root.classList.remove('tv-arriving');
+  function removeOverlay() {
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    overlay = null;
+    root.classList.remove('fade-arriving');
     busy = false;
   }
 
-  function arrive() {
-    busy = true;
-    show('in');
-    root.classList.remove('tv-arriving');
-    timers.push(setTimeout(hide, IN));
+  function fadeIn() {          // black -> page
+    var o = makeOverlay(1);
+    root.classList.remove('fade-arriving');
+    o.style.transition = 'opacity ' + IN + 'ms ease';
+    o.style.opacity = '0';
+    setTimeout(removeOverlay, IN + 80);
   }
 
-  /* Real navigation: static, then go. */
-  function leave(url) {
+  function leave(url) {        // page -> black -> next page
     if (busy) return;
     busy = true;
-    show('out');
-    timers.push(setTimeout(function () {
+    var o = makeOverlay(0);
+    o.style.transition = 'opacity ' + OUT + 'ms ease';
+    o.style.opacity = '1';
+    setTimeout(function () {
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
       window.location.href = url.href;
-    }, OUT));
-    // If the browser stays on this page (download, blocked nav), recover.
-    timers.push(setTimeout(hide, 5000));
+    }, OUT);
+    setTimeout(removeOverlay, 5000); // if the browser stays on this page, recover
   }
 
-  /* In-page demo / SPA use: static out -> run callback -> static clears. */
+  /* In-page demo use: fade out, run the callback, fade back in. */
   function swap(cb) {
     if (busy || reduce) { if (cb) cb(); return; }
     busy = true;
-    show('out');
-    timers.push(setTimeout(function () {
+    var o = makeOverlay(0);
+    o.style.transition = 'opacity ' + OUT + 'ms ease';
+    o.style.opacity = '1';
+    setTimeout(function () {
       if (cb) cb();
-      arrive();
-    }, OUT));
+      fadeIn();
+    }, OUT);
   }
 
   document.addEventListener('click', function (e) {
@@ -111,8 +89,8 @@
     leave(url);
   });
 
-  // Back/forward cache: never leave the page stuck under static.
-  window.addEventListener('pageshow', function (e) { if (e.persisted) hide(); });
+  // Back/forward cache: never leave a page stuck under black.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) removeOverlay(); });
 
   /* Mobile menu: the red hamburger stays in the top bar; the menu box pops out
      of the bottom-right corner of the screen and goes back into it.
@@ -135,7 +113,7 @@
 
     var label = document.createElement('p');
     label.className = 'mm-label';
-    
+    label.textContent = 'Menu';
 
     var ul = document.createElement('ul');
     Array.prototype.forEach.call(anchors, function (a, i) {
@@ -256,10 +234,10 @@
 
   function init() {
     initNav();
-    if (arriving !== null && !reduce) arrive();
+    if (arriving !== null && !reduce) fadeIn();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.TVTransition = { swap: swap, leave: leave };
+  window.PageFade = { swap: swap, leave: leave };
 })();
