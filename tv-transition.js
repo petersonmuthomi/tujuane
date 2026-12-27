@@ -113,7 +113,7 @@
 
     var label = document.createElement('p');
     label.className = 'mm-label';
-    label.textContent = 'Menu';
+    
 
     var ul = document.createElement('ul');
     Array.prototype.forEach.call(anchors, function (a, i) {
