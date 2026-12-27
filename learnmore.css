@@ -754,7 +754,9 @@ a, button { touch-action: manipulation; }
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(0, 0, 0, .55);
+    background: rgba(0, 0, 0, .45);
+    -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);   /* blurs the page behind the menu */
     opacity: 0;
     visibility: hidden;
     transition: opacity .4s ease, visibility 0s linear .4s;
@@ -813,7 +815,9 @@ a, button { touch-action: manipulation; }
     top: var(--mm-top, 166px); /* set by tv-transition.js: lines up with the hero box */
     overflow-y: auto;
     padding: 22px 22px 24px;
-    background: #000000f2;
+    background: #000000c4;                 /* a little see-through so the blur shows */
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+            backdrop-filter: blur(16px) saturate(1.2);
     border: 1px solid #1a1818c2;
     border-radius: 28px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, .7);
