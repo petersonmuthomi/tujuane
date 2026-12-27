@@ -633,7 +633,6 @@ img { max-width: 100%; }
 @media (max-width: 1100px) {
   #navbar, #hero-section, #cta-section, #footer-section { width: 88%; }
   #navbar { padding-left: 24px; padding-right: 24px; }
-  .logo, .logo img { width: 140px; height: 140px; }
   .nav-links { gap: 24px; }
   .nav-links li a { font-size: 18px; }
   /* keeps the "50+ students" line tucked under the collage, in proportion */
@@ -649,7 +648,7 @@ img { max-width: 100%; }
 
   /* navbar */
   #navbar { padding: 7px 16px 0; gap: 10px; }
-  .logo, .logo img { width: 120px; height: 120px; }
+  .logo, .logo img { width: 140px; height: 140px; } /* = footer logo size */
   #navbar > .shiny-cta { margin-left: auto; font-size: 17px; padding: .55rem .95rem; }
 
   /* hamburger: three lines drawn in CSS, turns into an X when open */
@@ -660,7 +659,7 @@ img { max-width: 100%; }
     width: 44px;
     height: 44px;
     cursor: pointer;
-    background: linear-gradient(#e41a17, #e41a17) center / 26px 3px no-repeat;
+    background: linear-gradient(#c5bbbb, #c5bbbb) center / 26px 3px no-repeat;
     -webkit-tap-highlight-color: transparent;
     transition: background-size .2s ease;
   }
@@ -671,7 +670,7 @@ img { max-width: 100%; }
     left: 9px;
     right: 9px;
     height: 3px;
-    background: #e41a17;
+    background: #c5bbbb;
     border-radius: 5px;
     transition: top .3s ease, bottom .3s ease, transform .3s ease;
   }
@@ -716,11 +715,13 @@ img { max-width: 100%; }
 
   /* text pages: paragraphs + images */
   #hero-section p { padding-left: 24px; padding-right: 24px; margin-top: 0; overflow-wrap: break-word; hyphens: auto; }
+  /* a paragraph followed by an image gets breathing room before it */
+  #hero-section p:has(+ div) { margin-bottom: 28px; }
   .hero-section-img1, .hero-section-img, .hero-section-img2 {
     width: 100%; height: auto; padding-left: 0; padding-right: 0;
   }
   .hero-section-img1 { margin-bottom: 28px; }
-  .hero-section-img2 { margin-bottom: 0; }
+  .hero-section-img2 { margin-bottom: 24px; }
   .hero-section-img1 img, .hero-section-img img, .hero-section-img2 img {
     display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto;
   }
@@ -738,11 +739,10 @@ img { max-width: 100%; }
 /* ---------- Phones ---------- */
 @media (max-width: 560px) {
   #navbar { padding: 7px 12px 0; }
-  .logo, .logo img { width: 104px; height: 104px; }
   #navbar > .shiny-cta { font-size: 15px; padding: .5rem .85rem; }
   .shiny-cta { font-size: 18px; }
 
-  #hero-section { padding-top: 48px; padding-bottom: 48px; margin-top: 40px; }
+  #hero-section { padding: 48px 10px; margin-top: 40px; }
   #hero-section p { padding-left: 16px; padding-right: 16px; }
   #cta-section, #footer-section { margin-top: 40px; }
 
@@ -756,7 +756,28 @@ img { max-width: 100%; }
 /* ---------- Very small phones ---------- */
 @media (max-width: 380px) {
   #navbar > .shiny-cta { font-size: 14px; padding: .45rem .7rem; }
-  .logo, .logo img { width: 92px; height: 92px; }
+}
+
+/* ---------- Text pages (Features, Learn More, Safety): easier to read on phones ---------- */
+/* needs <body class="text-page"> on those pages */
+@media (max-width: 900px) {
+  .text-page #hero-section p {
+    text-align: left;       /* no stretched gaps between words */
+    hyphens: none;          /* no split words */
+    word-spacing: normal;   /* standard space between words */
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 600px) {
+  .text-page #hero-section p {
+    font-size: 18px;
+    line-height: 1.7;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  /* the red names: same size as the text so line spacing stays even */
+  .text-page #hero-section p span { font-size: 1.08em; font-weight: 700; }
 }
 
 /* ==========================================================
@@ -795,7 +816,7 @@ img { max-width: 100%; }
     border-radius: 50%;
     border: 1px solid rgba(228, 26, 23, .55);
     background:
-      linear-gradient(#e41a17, #e41a17) center / 26px 3px no-repeat,
+      linear-gradient(#c5bbbb, #c5bbbb) center / 26px 3px no-repeat,
       #000000f2;
     box-shadow: 0 8px 28px rgba(0, 0, 0, .65);
     cursor: pointer;
@@ -809,7 +830,7 @@ img { max-width: 100%; }
     left: 15px;
     right: 15px;
     height: 3px;
-    background: #e41a17;
+    background: #c5bbbb;
     border-radius: 5px;
     transition: top .35s ease, bottom .35s ease, transform .35s ease;
   }
@@ -834,7 +855,7 @@ img { max-width: 100%; }
     top: var(--mm-top, 166px); /* set by tv-transition.js: lines up with the hero box */
     overflow-y: auto;
     padding: 22px 22px 24px;
-    background: #000000;
+    background: #000000f2;
     border: 1px solid #1a1818c2;
     border-radius: 28px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, .7);

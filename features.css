@@ -632,3 +632,351 @@ body.tv-out, body.tv-in { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #tv-overlay, html.tv-arriving::after { display: none; }
 }
+
+
+/* ==========================================================
+   tujuane responsive layer
+   Link this AFTER each page's own stylesheet (and effects.css):
+   <link rel="stylesheet" href="styles.css">
+   <link rel="stylesheet" href="responsive.css">
+   Nothing here changes the desktop layout (above 1100px).
+   ========================================================== */
+
+html { -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; }
+
+/* ---------- Small laptops / tablets landscape ---------- */
+@media (max-width: 1100px) {
+  #navbar, #hero-section, #cta-section, #footer-section { width: 88%; }
+  #navbar { padding-left: 24px; padding-right: 24px; }
+  .logo, .logo img { width: 140px; height: 140px; }
+  .nav-links { gap: 24px; }
+  .nav-links li a { font-size: 18px; }
+  /* keeps the "50+ students" line tucked under the collage, in proportion */
+  #cta-section p { margin-top: -3.6%; }
+}
+
+/* ---------- Tablets portrait + phones: collapsed menu ---------- */
+@media (max-width: 900px) {
+  body { overflow-x: hidden; }
+
+  #navbar, #hero-section, #cta-section, #footer-section { width: 92%; }
+  #hero-section, #cta-section, #footer-section { margin-top: 56px; }
+
+  /* navbar */
+  #navbar { padding: 7px 16px 0; gap: 10px; }
+  .logo, .logo img { width: 120px; height: 120px; }
+  #navbar > .shiny-cta { margin-left: auto; font-size: 17px; padding: .55rem .95rem; }
+
+  /* hamburger: three lines drawn in CSS, turns into an X when open */
+  .hamburger {
+    display: block;
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    background: linear-gradient(#e41a17, #e41a17) center / 26px 3px no-repeat;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-size .2s ease;
+  }
+  .hamburger::before,
+  .hamburger::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    height: 3px;
+    background: #e41a17;
+    border-radius: 5px;
+    transition: top .3s ease, bottom .3s ease, transform .3s ease;
+  }
+  .hamburger::before { top: 13px; }
+  .hamburger::after  { bottom: 13px; }
+  .hamburger.open { background-size: 0 3px; }
+  .hamburger.open::before { top: 20.5px; transform: rotate(45deg); }
+  .hamburger.open::after  { bottom: 20.5px; transform: rotate(-45deg); }
+  .hamburger:focus-visible { outline: 2px solid #e41a17; outline-offset: 2px; border-radius: 12px; }
+
+  /* menu panel drops down under the navbar, styled like the boxes */
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 14px;
+    background: #000000f2;
+    border: 1px solid #1a1818c2;
+    border-radius: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity .3s ease, transform .3s ease, visibility .3s;
+  }
+  .nav-links.open { right: 0; opacity: 1; visibility: visible; transform: none; }
+  .nav-links li a { display: block; padding: 12px 18px; font-size: 20px; border-radius: 14px; }
+  .nav-links li a:hover { padding: 12px 18px; }
+
+  /* type scales with the screen (home hero only; text pages keep their own sizes) */
+  #hero-section:not(:has(img)) h1 { font-size: clamp(44px, 13vw, 80px); }
+  #hero-section:not(:has(img)) p  { font-size: clamp(20px, 5.4vw, 40px); }
+  #cta-section p, #cta-section span { font-size: clamp(20px, 5.2vw, 40px); }
+  #cta-section p { padding: 0 18px 24px; }
+
+  /* text pages: paragraphs + images */
+  #hero-section p { padding-left: 24px; padding-right: 24px; margin-top: 0; overflow-wrap: break-word; hyphens: auto; }
+  /* a paragraph followed by an image gets breathing room before it */
+  #hero-section p:has(+ div) { margin-bottom: 28px; }
+  .hero-section-img1, .hero-section-img, .hero-section-img2 {
+    width: 100%; height: auto; padding-left: 0; padding-right: 0;
+  }
+  .hero-section-img1 { margin-bottom: 28px; }
+  .hero-section-img2 { margin-bottom: 24px; }
+  .hero-section-img1 img, .hero-section-img img, .hero-section-img2 img {
+    display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto;
+  }
+
+  /* footer: 2 columns */
+  #footer-section { padding: 60px 24px 20px; }
+  .footer-container { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .footer-profile { grid-column: 1 / -1; width: 140px; height: 140px; margin: -30px auto 0; }
+  .footer-profile img { width: 140px; height: 140px; }
+  .footer-col:last-child { grid-column: 1 / -1; }
+  .footer-col ul li a { display: inline-block; padding: 6px 8px; }
+  .footer-col ul li a:hover { padding: 6px 8px; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 560px) {
+  #navbar { padding: 7px 12px 0; }
+  .logo, .logo img { width: 104px; height: 104px; }
+  #navbar > .shiny-cta { font-size: 15px; padding: .5rem .85rem; }
+  .shiny-cta { font-size: 18px; }
+
+  #hero-section { padding-top: 48px; padding-bottom: 48px; margin-top: 40px; }
+  #hero-section p { padding-left: 16px; padding-right: 16px; }
+  #cta-section, #footer-section { margin-top: 40px; }
+
+  /* footer: Quick Links and Follow Us side by side, two columns */
+  #footer-section { padding: 56px 18px 18px; }
+  .footer-container { grid-template-columns: 1fr 1fr; gap: 24px 10px; }
+  .footer-col ul li a { font-size: 18px; }
+  .footer-bottom { font-size: 13px; }
+}
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 380px) {
+  #navbar > .shiny-cta { font-size: 14px; padding: .45rem .7rem; }
+  .logo, .logo img { width: 92px; height: 92px; }
+}
+
+/* ---------- Text pages (Features, Learn More, Safety): easier to read on phones ---------- */
+/* needs <body class="text-page"> on those pages */
+@media (max-width: 900px) {
+  .text-page #hero-section p {
+    text-align: left;       /* no stretched gaps between words */
+    hyphens: none;          /* no split words */
+    word-spacing: normal;   /* standard space between words */
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 600px) {
+  .text-page #hero-section p {
+    font-size: 18px;
+    line-height: 1.7;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  /* the red names: same size as the text so line spacing stays even */
+  .text-page #hero-section p span { font-size: 1.08em; font-weight: 700; }
+}
+
+/* ==========================================================
+   Floating menu: red button bottom-right, box pops out of that corner
+   (built by tv-transition.js; replaces the navbar hamburger on small screens)
+   ========================================================== */
+#mm-fab, #mm-box, #mm-scrim { display: none; }
+
+@media (max-width: 900px) {
+  /* once the floating menu exists, hide the old navbar hamburger + dropdown */
+  html.mm-ready .nav-links { display: none !important; }
+  html.mm-fab-mode .footer-bottom { padding-bottom: 52px; }
+
+  #mm-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, .55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .4s ease, visibility 0s linear .4s;
+  }
+  #mm-scrim.open { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+
+  /* the red hamburger */
+  #mm-fab {
+    display: block;
+    position: fixed;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 2000;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(228, 26, 23, .55);
+    background:
+      linear-gradient(#e41a17, #e41a17) center / 26px 3px no-repeat,
+      #000000f2;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .65);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-size .25s ease, transform .2s ease, border-color .3s ease;
+  }
+  #mm-fab::before,
+  #mm-fab::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    height: 3px;
+    background: #e41a17;
+    border-radius: 5px;
+    transition: top .35s ease, bottom .35s ease, transform .35s ease;
+  }
+  #mm-fab::before { top: 17px; }
+  #mm-fab::after  { bottom: 17px; }
+  #mm-fab:active { transform: scale(.92); }
+  #mm-fab:focus-visible { outline: 2px solid #e41a17; outline-offset: 3px; }
+  #mm-fab.open { background-size: 0 3px, auto; border-color: #e41a17; }
+  #mm-fab.open::before { top: 26.5px; transform: rotate(45deg); }
+  #mm-fab.open::after  { bottom: 26.5px; transform: rotate(-45deg); }
+
+  /* the menu box: grows out of the bottom-right corner, shrinks back into it */
+  #mm-box {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 4%;
+    right: 4%;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    z-index: 1999;
+    width: auto;
+    top: var(--mm-top, 166px); /* set by tv-transition.js: lines up with the hero box */
+    overflow-y: auto;
+    padding: 22px 22px 24px;
+    background: #000000f2;
+    border: 1px solid #1a1818c2;
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .7);
+    transform-origin: 100% 100%;
+    transform: scale(.35);
+    clip-path: circle(0 at 100% 100%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      clip-path .5s cubic-bezier(.7, 0, .2, 1),
+      transform .5s cubic-bezier(.7, 0, .2, 1),
+      opacity .3s ease .15s,
+      visibility 0s linear .5s;
+  }
+  #mm-box.open {
+    transform: none;
+    clip-path: circle(150% at 100% 100%);
+    opacity: 1;
+    visibility: visible;
+    transition:
+      clip-path .6s cubic-bezier(.2, .8, .2, 1),
+      transform .55s cubic-bezier(.2, 1.1, .3, 1),
+      opacity .2s ease,
+      visibility 0s;
+  }
+  html.mm-fab-mode #mm-box { top: auto; left: auto; right: 18px; width: min(300px, calc(100vw - 36px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); padding-bottom: 84px; clip-path: circle(0 at calc(100% - 28px) calc(100% - 28px)); }
+  html.mm-fab-mode #mm-box.open { clip-path: circle(150% at calc(100% - 28px) calc(100% - 28px)); }
+  #mm-box .mm-label {
+    margin: 0 0 10px 16px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #e41a17b7;
+  }
+
+  /* "Get Started" moves into the menu box, last after the links */
+  html.mm-ready #navbar > .shiny-cta { display: none; }
+  html.mm-ready .hamburger { margin-left: auto; }
+  #mm-box .mm-cta {
+    margin-top: 16px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  #mm-box.open .mm-cta {
+    opacity: 1;
+    transform: none;
+    transition: opacity .35s ease, transform .35s ease;
+    transition-delay: calc(var(--i, 4) * 60ms + 180ms);
+  }
+  #mm-box .mm-cta .shiny-cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 20px;
+    padding: .85rem 1rem;
+  }
+  /* text colour only: all button animations stay exactly as on the rest of the site */
+  #mm-box .mm-cta .shiny-cta { color: #fff; }
+  #mm-box ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; flex: 1 1 auto; }
+  #mm-box li { margin: 0; }
+  #mm-box ul a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-radius: 14px;
+    text-align: left;
+    text-decoration: none;
+    font-size: 24px;
+    font-weight: 500;
+    color: #c5bbbb;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .2s ease, transform .2s ease, background-color .2s ease, color .2s ease;
+  }
+  /* arrow at the right end of each link, lined up with the right edge of the Get Started button */
+  #mm-box ul a::after {
+    content: "";
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    background-color: #e41a17;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>") center / contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12h14M13 6l6 6-6 6'/></svg>") center / contain no-repeat;
+    transition: transform .25s ease, background-color .2s ease;
+  }
+  #mm-box ul a:hover::after,
+  #mm-box ul a:focus-visible::after { transform: translateX(4px); background-color: #fff; }
+  #mm-box.open ul a {
+    opacity: 1;
+    transform: none;
+    transition: opacity .35s ease, transform .35s ease, background-color .2s ease, color .2s ease;
+    transition-delay: calc(var(--i, 0) * 60ms + 180ms), calc(var(--i, 0) * 60ms + 180ms), 0s, 0s;
+  }
+  #mm-box ul a:hover,
+  #mm-box ul a:focus-visible { background: #e41a1768; color: #fff; outline: none; }
+  #mm-box ul a[aria-current] { color: #e41a17; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mm-box, #mm-box ul a, #mm-box .mm-cta, #mm-fab, #mm-fab::before, #mm-fab::after, #mm-scrim { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
