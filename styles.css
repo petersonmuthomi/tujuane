@@ -200,7 +200,7 @@ body {
   -webkit-font-smoothing: antialiased;
   position: relative;
   width: 100%;
-  background: #000000 url(images/Untitled\ design\(10\).png);
+  background: #000000 url(images/bgimg.webp);
   background-attachment: fixed;
   text-align: center;
   background-size: cover;
@@ -982,7 +982,7 @@ a, button { touch-action: manipulation; }
     height: 360px;
     background:
       linear-gradient(0deg, #000 0%, transparent 45%),
-      url("images/hero-couple.jpg") center 30% / cover no-repeat;
+      url("images/hero-couple.webp") center 30% / cover no-repeat;
   }
   #hero-section.home-hero .hero-copy { max-width: none; }
 }
@@ -1082,3 +1082,5 @@ a, button { touch-action: manipulation; }
 @media (max-width: 600px) {
   #cta-section.home-cta { padding-block: 32px; }
 }
+/* ===== Hero: white full stop ===== */
+#hero-section.home-hero h1 .dot { color: #ffffffe7; font-size: 34px; }
