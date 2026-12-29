@@ -1,0 +1,49 @@
+/* ===== Support page (load after learnmore.css) ===== */
+body::before { background: rgba(0, 0, 0, .45); }
+#hero-section.support { padding: 56px 32px; background: #000; }
+#hero-section.support h1 { margin: 0 0 8px; font-size: 22px; }
+.support-lead { margin-bottom: 40px; font-size: clamp(30px, 4vw, 50px); font-weight: 500; color: #c5bbbb; }
+.support-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  max-width: 940px;
+  margin: 0 auto;
+  text-align: left;
+}
+.support h3 { margin-bottom: 16px; font-size: 22px; font-weight: 600; color: #e41a17; }
+.support details, .support input, .support select, .support textarea {
+  background: #0d0c0c;
+  border: 1px solid #262222;
+  border-radius: 14px;
+}
+.support details { margin-bottom: 10px; }
+.support summary { padding: 16px; cursor: pointer; font-size: 17px; color: #c5bbbb; }
+#hero-section.support details p {
+  margin: 0;
+  padding: 0 16px 16px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.support details a { color: #e41a17; }
+.support label { display: block; margin-bottom: 6px; font-size: 14px; color: #c5bbbb; }
+.support input, .support select, .support textarea {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  font-size: 16px;
+  color: #fff;
+  resize: vertical;
+}
+.support input:focus, .support select:focus, .support textarea:focus, .support summary:focus-visible {
+  outline: 2px solid #e41a17;
+  outline-offset: 1px;
+}
+.support form .shiny-cta { width: 100%; }
+#hero-section.support .support-urgent { margin: 32px 0 0; padding: 0; text-align: center; font-size: 15px; color: #c5bbbb99; }
+@media (max-width: 800px) {
+  #hero-section.support { padding: 40px 18px; }
+  .support-grid { grid-template-columns: 1fr; gap: 32px; }
+}
