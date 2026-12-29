@@ -1085,3 +1085,24 @@ a, button { touch-action: manipulation; }
 }
 /* ===== Hero: white full stop ===== */
 #hero-section.home-hero h1 .dot { color: #ffffffe7; font-size: 34px; }
+/* ===== Hero photo: desktop ===== */
+@media (min-width: 769px) {
+  #hero-section.home-hero { position: relative; isolation: isolate; overflow: hidden; }
+
+  #hero-section.home-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 62%;
+    height: auto;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, #000 0%, rgba(0,0,0,.9) 10%, rgba(0,0,0,.6) 22%,
+                      rgba(0,0,0,.25) 36%, transparent 55%),
+      linear-gradient(0deg, #000 0%, transparent 30%),
+      url("images/hero-couple.webp") center 35% / cover no-repeat;
+  }
+}
