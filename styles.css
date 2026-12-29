@@ -724,6 +724,7 @@ a, button { touch-action: manipulation; }
    Floating menu: red button bottom-right, box pops out of that corner
    (built by tv-transition.js; replaces the navbar hamburger on small screens)
    ========================================================== */
+
 #mm-fab, #mm-box, #mm-scrim { display: none; }
 
 @media (max-width: 900px) {
